@@ -1,0 +1,15 @@
+{
+  "manifest_version": 1,
+  "id": "local.brent.notebook-auto-reveal",
+  "app_min_version": "3.7",
+  "version": "1.0.1",
+  "name": "Notebook Auto Reveal",
+  "description": "Automatically reveal the active notebook in the sidebar when notebook selection changes.",
+  "author": "Brent",
+  "platforms": [
+    "desktop"
+  ],
+  "categories": [
+    "productivity"
+  ]
+}

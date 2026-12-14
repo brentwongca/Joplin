@@ -1,0 +1,22 @@
+const assert = require('node:assert/strict');
+const { folderPaths, dialogHtml, targets } = require('./index.js');
+
+const paths = folderPaths([
+	{ id: 'a', title: 'Econ', parent_id: '' },
+	{ id: 'b', title: 'Terms', parent_id: 'a' },
+	{ id: 'c', title: 'Terms', parent_id: '' },
+	{ id: 'x', title: 'Loop1', parent_id: 'y' },
+	{ id: 'y', title: 'Loop2', parent_id: 'x' },
+]);
+assert.equal(paths.find(f => f.id === 'b').path, 'Econ / Terms');
+assert.equal(paths.find(f => f.id === 'c').path, 'Terms');
+assert.equal(paths.find(f => f.id === 'x').path, 'Loop2 / Loop1');
+assert.ok(dialogHtml([{ id: 'a', path: '<b>&' }]).includes('&lt;b&gt;&amp;'));
+const tree = [
+	{ id: 'a', title: 'A', parent_id: '' },
+	{ id: 'b', title: 'B', parent_id: 'a' },
+	{ id: 'c', title: 'C', parent_id: '' },
+];
+assert.deepEqual(targets(tree, ['note1']).map(f => f.id), ['a', 'b', 'c']);
+assert.deepEqual(targets(tree, ['a']).map(f => f.id), ['top', 'c']);
+console.log('ok');
