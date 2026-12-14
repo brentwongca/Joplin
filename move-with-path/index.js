@@ -1,27 +1,45 @@
 // Replaces "Move to notebook" with a picker that shows each notebook's full path.
 
-// [{id, title, parent_id}] -> [{id, path}] sorted by path.
+// Leading dots are only there to order notebooks in the sidebar; don't show them.
+const displayName = title => String(title).replace(/^[.\s]+/, '') || String(title);
+
+// [{id, title, parent_id}] -> [{id, name, parent, path, depth}] in tree order.
 function folderPaths(folders) {
 	const byId = new Map(folders.map(f => [f.id, f]));
 	return folders.map(folder => {
-		const parts = [];
+		const chain = [];
 		const seen = new Set(); // synced data can contain parent loops
 		for (let f = folder; f && !seen.has(f.id); f = byId.get(f.parent_id)) {
 			seen.add(f.id);
-			parts.unshift(f.title);
+			chain.unshift(f.title);
 		}
-		return { id: folder.id, path: parts.join(' / ') };
-	}).sort((a, b) => a.path.localeCompare(b.path));
+		const names = chain.map(displayName);
+		return {
+			id: folder.id,
+			name: names[names.length - 1],
+			parent: names.slice(0, -1).join(' / '),
+			path: names.join(' / '),
+			depth: names.length - 1,
+			chain, // raw titles: the sort key, so the dots still order the list
+		};
+	}).sort((a, b) => {
+		for (let i = 0; i < Math.min(a.chain.length, b.chain.length); i++) {
+			const order = a.chain[i].localeCompare(b.chain[i]);
+			if (order) return order;
+		}
+		return a.chain.length - b.chain.length;
+	});
 }
 
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // The search box stays outside the <form>: inside it, Enter would submit twice.
 function dialogHtml(paths) {
-	const options = paths.map((f, i) =>
-		`<option value="${f.id}"${i === 0 ? ' selected' : ''}>${escapeHtml(f.path)}</option>`).join('');
-	return `<input type="text" id="q" placeholder="Move to notebook" autocomplete="off">
-<form name="move"><select id="folder" name="folder" size="15">${options}</select></form>`;
+	const rows = paths.map((f, i) => `<label style="--depth:${f.depth || 0}" data-path="${escapeHtml(f.path)}">
+<input type="radio" name="folder" value="${f.id}"${i === 0 ? ' checked' : ''}>
+<span class="name">${escapeHtml(f.name)}</span><span class="parent">${escapeHtml(f.parent || '')}</span></label>`).join('');
+	return `<div id="picker"><div class="search"><span>Move to notebook:</span><input type="text" id="q" autocomplete="off"></div>
+<form name="move"><div id="list">${rows}</div></form></div>`;
 }
 
 async function allFolders() {
@@ -49,7 +67,7 @@ function targets(folders, itemIds) {
 		return false;
 	};
 	const paths = folderPaths(folders).filter(f => !insideItems(f.id));
-	return itemIds.every(id => byId.has(id)) ? [{ id: 'top', path: '(top level)' }, ...paths] : paths;
+	return itemIds.every(id => byId.has(id)) ? [{ id: 'top', name: '(top level)', path: '(top level)' }, ...paths] : paths;
 }
 
 async function register() {

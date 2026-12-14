@@ -1,31 +1,33 @@
 // Filter the list as the user types; arrows move the highlight while typing.
-let all = null; // every option of the dialog currently shown
-let source = null; // the <select> they came from
+const rows = () => Array.from(document.querySelectorAll('#list label'));
+const radio = row => row.querySelector('input');
 
-function list() {
-	const select = document.getElementById('folder');
-	if (select && select !== source) {
-		source = select;
-		all = Array.from(select.options).map(o => ({ value: o.value, text: o.text }));
-	}
-	return select;
+function choose(row) {
+	rows().forEach(r => { radio(r).checked = r === row; });
+	if (row) row.scrollIntoView({ block: 'nearest' });
 }
 
 document.addEventListener('input', event => {
-	const select = list();
-	if (event.target.id !== 'q' || !select) return;
+	if (event.target.id !== 'q') return;
 	const words = event.target.value.toLowerCase().split(/\s+/).filter(Boolean);
-	const matches = all.filter(o => words.every(w => o.text.toLowerCase().includes(w)));
-	select.replaceChildren(...matches.map(o => new Option(o.text, o.value)));
-	select.selectedIndex = matches.length ? 0 : -1;
+	// Indent like the sidebar while browsing; show the parent path while searching.
+	document.getElementById('list').classList.toggle('searching', words.length > 0);
+	rows().forEach(r => { r.hidden = !words.every(w => r.dataset.path.toLowerCase().includes(w)); });
+	choose(rows().find(r => !r.hidden));
 });
 
 document.addEventListener('keydown', event => {
-	const select = list();
 	const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-	if (!step || event.target.id !== 'q' || !select || !select.options.length) return;
+	if (!step || event.target.id !== 'q') return;
 	event.preventDefault();
-	select.selectedIndex = Math.max(0, Math.min(select.options.length - 1, select.selectedIndex + step));
+	const visible = rows().filter(r => !r.hidden);
+	const at = visible.findIndex(r => radio(r).checked);
+	choose(visible[Math.max(0, Math.min(visible.length - 1, at + step))]);
+});
+
+// Keep the cursor in the search box when a row is clicked, so Enter still moves.
+document.addEventListener('mousedown', event => {
+	if (event.target.closest('#list label')) event.preventDefault();
 });
 
 // Joplin swaps the dialog HTML without reloading this script, so focus each new search box.
