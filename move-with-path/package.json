@@ -1,0 +1,25 @@
+{
+  "name": "joplin-plugin-move-with-path",
+  "version": "1.2.1",
+  "description": "Move notes and notebooks by searching full notebook paths.",
+  "keywords": [
+    "joplin-plugin"
+  ],
+  "license": "MIT",
+  "author": "brentwongca",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brentwongca/Joplin.git",
+    "directory": "move-with-path"
+  },
+  "homepage": "https://github.com/brentwongca/Joplin/tree/main/move-with-path",
+  "files": [
+    "publish",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test.js",
+    "dist": "node -e \"require('fs').mkdirSync('publish',{recursive:true})\" && tar --format=ustar -cf publish/io.github.brentwongca.move-with-path.jpl manifest.json index.js dialog.js dialog.css && node -e \"require('fs').copyFileSync('manifest.json','publish/io.github.brentwongca.move-with-path.json')\""
+  }
+}

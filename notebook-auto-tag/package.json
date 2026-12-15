@@ -1,0 +1,25 @@
+{
+  "name": "joplin-plugin-notebook-auto-tag",
+  "version": "1.3.2",
+  "description": "Pick a notebook and set tags that are added to every note created in, or moved into, it and its sub-notebooks.",
+  "keywords": [
+    "joplin-plugin"
+  ],
+  "license": "MIT",
+  "author": "brentwongca",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brentwongca/Joplin.git",
+    "directory": "notebook-auto-tag"
+  },
+  "homepage": "https://github.com/brentwongca/Joplin/tree/main/notebook-auto-tag",
+  "files": [
+    "publish",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test.js",
+    "dist": "node -e \"require('fs').mkdirSync('publish',{recursive:true})\" && tar --format=ustar -cf publish/io.github.brentwongca.notebook-auto-tag.jpl manifest.json index.js dialog.js dialog.css && node -e \"require('fs').copyFileSync('manifest.json','publish/io.github.brentwongca.notebook-auto-tag.json')\""
+  }
+}
