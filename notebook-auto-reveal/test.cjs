@@ -84,12 +84,12 @@ test('normal note movement in same notebook does not steal focus', async () => {
     assert.equal(s.calls.length, 0);
 });
 
-test('same notebook reselect is handled when Joplin clears selected notes', async () => {
+test('search clearing the note selection does not steal focus', async () => {
     const s = await setup();
     await s.event([]);
-    await s.event(['note1']);
-    await s.advance(120);
-    assert.equal(s.calls[0].folder, 'A');
+    await s.event(['result1']);
+    await s.advance(1000);
+    assert.equal(s.calls.length, 0);
 });
 
 test('rapid navigation cancels stale reveal', async () => {

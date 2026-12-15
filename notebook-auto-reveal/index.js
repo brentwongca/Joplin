@@ -6,7 +6,6 @@ function createNotebookWatcher(api, timers = globalThis) {
     let generation = 0;
     let checking = false;
     let checkAgain = false;
-    let forceAgain = false;
     let reportedError = false;
     let stopped = false;
     const pendingTimers = new Set();
@@ -36,11 +35,10 @@ function createNotebookWatcher(api, timers = globalThis) {
         };
         later(() => reveal(true), 120);
     };
-    const check = async (force = false) => {
+    const check = async () => {
         if (stopped) return;
         if (checking) {
             checkAgain = true;
-            forceAgain = forceAgain || force;
             return;
         }
         checking = true;
@@ -48,7 +46,7 @@ function createNotebookWatcher(api, timers = globalThis) {
             const folder = await api.workspace.selectedFolder();
             if (stopped) return;
             const id = folder && folder.id;
-            if (id && (id !== currentId || force)) {
+            if (id && id !== currentId) {
                 currentId = id;
                 scheduleReveal(id);
             }
@@ -58,10 +56,8 @@ function createNotebookWatcher(api, timers = globalThis) {
         } finally {
             checking = false;
             if (checkAgain) {
-                const nextForce = forceAgain;
                 checkAgain = false;
-                forceAgain = false;
-                void check(nextForce);
+                void check();
             }
         }
     };
@@ -70,11 +66,9 @@ function createNotebookWatcher(api, timers = globalThis) {
         async start() {
             const folder = await api.workspace.selectedFolder();
             currentId = folder && folder.id;
-            await api.workspace.onNoteSelectionChange(event => {
-                // FOLDER_SELECT clears selected notes, even when reselecting the
-                // same notebook. Ordinary note-to-note movement must not refocus.
-                void check(Array.isArray(event.value) && event.value.length === 0);
-            });
+            // Only a changed notebook counts. A search also clears the note
+            // selection, and focusing the sidebar then would leave the search box.
+            await api.workspace.onNoteSelectionChange(() => { void check(); });
             // Empty notebooks may produce no note-selection event.
             interval = timers.setInterval(() => { void check(); }, 250);
             await check();
@@ -93,6 +87,6 @@ joplin.plugins.register({
     onStart: async function () {
         const watcher = createNotebookWatcher(joplin);
         await watcher.start();
-        console.info('[Notebook Auto Reveal] 1.0.1 started (plugin API).');
+        console.info('[Notebook Auto Reveal] 1.0.2 started (plugin API).');
     },
 });
