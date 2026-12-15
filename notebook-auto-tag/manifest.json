@@ -1,0 +1,10 @@
+{
+  "manifest_version": 1,
+  "id": "local.brent.notebook-auto-tag",
+  "app_min_version": "3.0",
+  "version": "1.3.2",
+  "name": "Notebook Auto Tag",
+  "description": "Pick a notebook and set tags that are added to every note created in, or moved into, it and its sub-notebooks.",
+  "author": "Brent",
+  "platforms": ["desktop"]
+}

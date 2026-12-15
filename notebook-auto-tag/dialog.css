@@ -1,0 +1,32 @@
+/* Joplin sizes the dialog from this element, which otherwise stays 200px wide. */
+#joplin-plugin-content { width: 740px; }
+#picker { display: flex; gap: 14px; font-family: var(--joplin-font-family); font-size: var(--joplin-font-size); color: var(--joplin-color); }
+#main { flex: 1; min-width: 0; }
+#rules { flex: none; width: 230px; display: flex; flex-direction: column; }
+#rules .title { margin-bottom: 6px; line-height: 35px; font-weight: bold; }
+#rulelist, #norules { height: 280px; overflow-y: auto; background: var(--joplin-background-color); border: 1px solid var(--joplin-divider-color); border-radius: 4px; }
+#norules { padding: 10px 12px; opacity: 0.55; height: auto; border: 0; background: none; }
+#rulelist:empty { display: none; }
+.rule { position: relative; padding: 6px 30px 6px 12px; cursor: pointer; overflow: hidden; }
+.del { position: absolute; top: 0; right: 0; bottom: 0; width: 28px; display: flex; align-items: center; justify-content: center; font-size: 1.3em; opacity: 0.5; }
+.del:hover { opacity: 1; color: var(--joplin-color-error, #e66); }
+.rule:hover { background: var(--joplin-background-color-hover3, #444); }
+.rname, .rtags { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rtags { color: var(--joplin-color4); font-size: 0.9em; }
+.search, .tagrow { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.search { margin-bottom: 6px; }
+#chosen { margin-top: 8px; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tagrow { margin-top: 6px; }
+#q, #tags { flex: 1; min-width: 0; padding: 8px 10px; font: inherit; color: var(--joplin-color); background: var(--joplin-background-color); border: 1px solid var(--joplin-divider-color); border-radius: 4px; outline: none; }
+#q:focus, #tags:focus { border-color: var(--joplin-color4); }
+#list { height: 280px; overflow-y: auto; padding: 4px 0; background: var(--joplin-background-color); border: 1px solid var(--joplin-divider-color); border-radius: 4px; }
+#list label { display: flex; align-items: baseline; gap: 12px; padding: 6px 12px 6px calc(12px + var(--depth) * 16px); white-space: nowrap; cursor: pointer; }
+#list label[hidden] { display: none; }
+#list label:hover, #list label:has(input:checked) { background: var(--joplin-background-color-hover3, #444); }
+#list input { display: none; }
+.name { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
+.parent { display: none; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; opacity: 0.55; }
+.tags { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; color: var(--joplin-color4); }
+#list.searching label { padding-left: 12px; }
+#list.searching .parent { display: block; flex: none; max-width: 35%; }
+.hint { margin-top: 8px; opacity: 0.55; font-size: 0.9em; white-space: normal; }
